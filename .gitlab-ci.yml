@@ -1,0 +1,34 @@
+image: mcr.microsoft.com/playwright/python:v1.58.0-focal
+
+stages:
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+
+test:
+  stage: test
+  script:
+    - pytest Test/ -v --junitxml=Reports/junit-report.xml
+  artifacts:
+    when: always
+    paths:
+      - Reports/
+      - Screenshots/
+    reports:
+      junit: Reports/junit-report.xml
+    expire_in: 30 days
+  only:
+    - main
+    - master
+    - develop
+    - merge_requests
